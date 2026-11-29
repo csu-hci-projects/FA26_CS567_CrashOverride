@@ -11,7 +11,9 @@ export const ROLE_COLORS = {
 };
 
 export function participantFromUrl() {
-  return new URLSearchParams(location.search).get("participant") || "";
+  // ?pid= is the short form used in the emailed links.
+  const params = new URLSearchParams(location.search);
+  return (params.get("participant") || params.get("pid") || "").trim();
 }
 
 async function getJson(url) {
@@ -22,6 +24,7 @@ async function getJson(url) {
 }
 
 export const fetchSession = (participant) => getJson(`/api/session/${encodeURIComponent(participant)}`);
+export const fetchLinks = () => getJson("/api/links").catch(() => ({}));
 export const fetchTrial = (cacheId) => getJson(`/api/trials/${encodeURIComponent(cacheId)}`);
 
 // Timestamped interaction events, e.g. when each section was first looked at.

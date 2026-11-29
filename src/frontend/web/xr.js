@@ -12,7 +12,7 @@
 
 import * as THREE from "three";
 import { buildRoom, snapTarget } from "./room.js";
-import { ROLE_COLORS, participantFromUrl, fetchSession, fetchTrial, InteractionLog, submitDecision, debug } from "./common.js";
+import { ROLE_COLORS, participantFromUrl, fetchSession, fetchLinks, fetchTrial, InteractionLog, submitDecision, debug } from "./common.js";
 
 window.addEventListener("error", (event) => debug("error", { message: event.message, where: `${event.filename}:${event.lineno}` }));
 window.addEventListener("unhandledrejection", (event) => debug("error", { message: String(event.reason) }));
@@ -500,9 +500,15 @@ async function showNext() {
   } else if (!next.cache_id) {
     decisionPanel.message(`Trial ${next.position} has no generated agent output yet (${next.task}, ${next.architecture}). Please tell the researcher.`);
   } else if (next.display !== "xr") {
+    // In a remote session, give the exact laptop link (with their ID) so nobody has to explain it.
+    const links = await fetchLinks();
+    const laptop = links["2d"] ? `${links["2d"]}/?pid=${encodeURIComponent(participant)}` : "";
     decisionPanel.message(vrStarted
-      ? "The VR part is complete. Please remove the headset and continue on the laptop."
-      : `Hello, ${participant}. The VR part starts after the laptop trials. This screen will update by itself when it is time.`);
+      ? "The VR part is complete. Please remove the headset and continue on your laptop." +
+        (laptop ? `\n\nOn your laptop, open the 2D link from your email, or type:\n${laptop}` : "")
+      : `Hello, ${participant}. The VR part starts after the laptop trials.` +
+        (laptop ? `\n\nPlease start on your laptop: open the 2D link from your email, or type:\n${laptop}` : "") +
+        "\n\nThis screen will update by itself when it is time.");
     waitForVrTurn();
   } else {
     decisionPanel.message(`${vrStarted ? "" : VR_INTRO}Trial ${next.position} of 6 is ready.`,

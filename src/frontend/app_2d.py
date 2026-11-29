@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.backend.edition import PARTICIPANT_EDITION  # noqa: E402
+from src.backend.links import participant_link, read_links  # noqa: E402
 from src.backend.experiment.plan import next_trial, session_plan  # noqa: E402
 from src.backend.experiment.presentation import build_sections, load_context  # noqa: E402
 from src.backend.experiment.session import TrialSession  # noqa: E402
@@ -31,6 +32,13 @@ DECISIONS = RUNTIME / "decisions.jsonl"
 
 st.set_page_config(page_title="Code Review Study", layout="wide")
 context = load_context()
+links = read_links(RUNTIME)  # public links while `main host` runs; {} in a local session
+
+
+def on_this_computer() -> bool:
+    """True when the page is opened on the hosting computer, not through a public link."""
+    host = (st.context.headers.get("Host") or "").split(":")[0]
+    return host in ("localhost", "127.0.0.1", "")
 
 
 def text_to_markdown(text: str) -> str:
@@ -182,7 +190,12 @@ def wait_for_vr(participant: str) -> None:
 
 with st.sidebar:
     st.header("Session")
-    participant = st.text_input("Participant ID", placeholder="p01").strip()
+    # The emailed link ends in ?pid=p03, so the ID is filled in already.
+    if "participant_id" not in st.session_state:
+        st.session_state["participant_id"] = st.query_params.get("pid", "").strip()
+    participant = st.text_input("Participant ID", placeholder="p01", key="participant_id").strip()
+    if participant and st.query_params.get("pid") != participant:
+        st.query_params["pid"] = participant  # so a page refresh keeps the ID
     plan = []
     if participant:
         try:
@@ -195,7 +208,8 @@ with st.sidebar:
             st.write(f"{mark} Trial {trial['position']}: {where}")
 
     preview, labels = "(off)", {}
-    if not PARTICIPANT_EDITION:
+    # Hidden from public links, so participants cannot browse the trials.
+    if not PARTICIPANT_EDITION and on_this_computer():
         with st.expander("Researcher preview"):
             caches = sorted((RUNTIME / "cache").glob("response_*.json"), key=lambda p: int(p.stem.split("_")[1]))
             for path in caches:
@@ -224,7 +238,10 @@ elif plan:
             st.rerun()
     elif upcoming is None:
         st.title("All trials complete")
-        if PARTICIPANT_EDITION:
+        if links:
+            st.success("Thank you for taking part! Your answers are saved, so there is nothing to send. "
+                       "You can close this page and the headset browser.")
+        elif PARTICIPANT_EDITION:
             st.success("Thank you for taking part! Please email the researcher this file:")
             st.code(str(DECISIONS), language=None)
         else:
@@ -248,7 +265,13 @@ elif plan:
         st.markdown(f"Please put on the headset and press the big blue **Enter VR** button in front of you. "
                     f"Your next {remaining} trials are in VR.\n\n"
                     "When the headset tells you the VR part is complete, take it off and come back here.")
-        if PARTICIPANT_EDITION:
+        if links.get("vr"):
+            vr_link = participant_link(links["vr"], participant)
+            st.markdown("**How to open the VR part:** put on your Quest, open the **Browser** app, and either "
+                        "open the email we sent you and tap the **VR link**, or type this address:")
+            st.code(vr_link, language=None)
+            st.markdown(f"Your ID **{participant}** is already in the link. Keep this page open.")
+        elif PARTICIPANT_EDITION:
             st.caption("In the headset browser, open the address printed by the serve command "
                        f"and enter the ID {participant} (see README, step 4).")
         else:
