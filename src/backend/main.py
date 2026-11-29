@@ -81,6 +81,10 @@ def main() -> None:
                        type=Path,
                        default=PROJECT_ROOT / "runtime")
 
+    host_cmd = commands.add_parser("host",
+                               help="Run a remote study: both apps plus public tunnel links (HOSTING.md)")
+    host_cmd.add_argument("--runtime", type=Path, default=PROJECT_ROOT / "runtime")
+
     analyze = commands.add_parser("analyze",
                                   help="Export decision metrics to CSV for analysis")
     analyze.add_argument("--runtime",
@@ -185,6 +189,11 @@ def main() -> None:
                   f"(skipped {report['skipped']} already there).")
             for participant, stats in sorted(report["participants"].items()):
                 print(f"  {participant}: {stats['trials']} trials, {stats['correct']} correct")
+
+        elif args.command == "host":
+
+            from .host import host as run_host
+            run_host(args.runtime)
 
         elif args.command == "serve":
 

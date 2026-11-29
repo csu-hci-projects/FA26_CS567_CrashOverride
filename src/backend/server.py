@@ -19,6 +19,7 @@ from urllib.parse import unquote, urlparse
 from .experiment.plan import next_trial, session_plan
 from .experiment.presentation import build_sections, load_context
 from .experiment.session import TrialSession
+from .links import read_links
 from .services.certs import ensure_certificate, lan_address
 from .pipelines.workflow import load_cached
 
@@ -81,6 +82,10 @@ class Handler(SimpleHTTPRequestHandler):
                                    "questions": context["questions"],
                                    "questionnaire_intro": context["questionnaire_intro"],
                                    "workload": context["workload"]})
+
+        if route == "/api/links":
+            # The public 2D link, so the headset can send the participant back to the laptop.
+            return self.send_json(read_links(self.runtime))
 
         if route.startswith("/api/session/"):
             try:

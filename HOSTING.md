@@ -4,6 +4,38 @@ Run the study on your laptop and give participants two temporary public links: o
 the 2D app (their laptop browser) and one for the VR page (their Quest browser). This
 assumes the repository, `.venv` and requirements are already set up.
 
+## Unattended study: one command (participants start whenever they like)
+
+Use this when participants get their links by email from the sign-up form and nobody is on
+a call. Do step 1 below (download cloudflared) once, activate the virtual environment, then run:
+
+```bash
+python -m src.backend.main host
+```
+
+It starts the VR page, the 2D app and both tunnels, checks both links from the internet, and
+prints them together with two lines to paste into the sign-up Apps Script. Leave the window
+open; Ctrl+C stops everything. What participants get:
+
+- Their emailed links end in `?pid=p03`, so the ID is filled in and nobody types it.
+- When the laptop part ends, the 2D page shows their VR link (with the ID). When the VR part
+  ends, the headset shows their 2D link. Either page moves on by itself when it is its turn.
+- Every decision saves to `runtime/decisions.jsonl` on this computer, so nobody sends a file.
+  Run `python -m src.backend.main analyze` afterward.
+- "Researcher preview" only shows on this computer, never through a public link.
+
+Keep in mind:
+
+- **The links change every time `host` starts** (and stop working when it stops, when the
+  computer sleeps or restarts, or if Cloudflare drops a free tunnel). Set the computer to never
+  sleep while plugged in, and after any restart paste the new links into the Apps Script and
+  email them to people who signed up but have not finished.
+- **Anyone with a link can open it.** The links are random and only go out by email, but a
+  forwarded link would let someone in. Check `runtime/decisions.jsonl` for unexpected IDs.
+- Logs from the four programs are in `runtime/logs/` if something stops.
+
+The steps below are the manual way, for a live session on a call.
+
 ## 1. Download cloudflared into the repository root (once)
 
 From the repository root (`FA26_CS567_CrashOverride`):
