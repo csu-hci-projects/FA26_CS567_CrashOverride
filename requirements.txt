@@ -3,3 +3,9 @@ python-dotenv>=1.0,<2.0
 streamlit>=1.40
 pygments>=2.15
 cryptography>=41
+
+# Analysis scripts (scripts/)
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
