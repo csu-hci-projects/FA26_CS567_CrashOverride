@@ -1,0 +1,10 @@
+Measure,Comparison,Values,Test,p,Effect size
+Accuracy,2D vs. 3D,70% vs. 58%,Wilcoxon,.45,r = .28
+Accuracy,Three workflows,"59%, 59%, 73%",Friedman,.51,W = .06
+Incorrect changes accepted (H1),Reviewer approved vs. no reviewer,35% vs. 57%,Fisher's exact,.39,OR = 0.40
+Time to first view of changed code (H2),2D vs. 3D,66 s vs. 27 s,Wilcoxon,.007,r = .78
+Changes rejected,2D vs. 3D,33% vs. 58%,Wilcoxon,.055,r = .75
+Raw NASA-TLX (H3),2D vs. 3D,35.9 vs. 38.2,Wilcoxon,.37,r = .29
+Raw NASA-TLX,Three workflows,"40.3, 34.6, 36.2",Friedman,.033,W = .31
+Trust (median),2D vs. 3D,5 vs. 4,Wilcoxon,.14,r = .49
+Decision time,2D vs. 3D,4.6 vs. 3.9 min,Wilcoxon,.24,r = .38
