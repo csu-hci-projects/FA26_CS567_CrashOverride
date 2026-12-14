@@ -12,6 +12,7 @@ venv/
 runtime/*
 !runtime/.gitkeep
 !runtime/decisions.jsonl
+!runtime/runs
 # Cached agent responses
 !runtime/cache/
 
